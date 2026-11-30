@@ -90,6 +90,9 @@ export function landingCopy(locale: Locale, { windowsAvailable, remoteRoutesPubl
       demoLabel: "Démonstration : on maintient le raccourci, on parle, et la phrase s’écrit dans le champ de texte, sur Mac puis sur PC.",
       status: { idle: "Prêt", listening: "Écoute…", written: "Écrit" },
       local: "Local",
+      platforms: "Dictée locale pour macOS et Windows",
+      scrollInvite: "Fais défiler pour entrer dans Pressay",
+      motion: { pause: "Mettre l’animation en pause", play: "Relancer l’animation" },
       scenes: [
         { platform: "macos", app: "Mail", field: "À : Camille · Objet : Point produit", text: "Salut Camille, on peut décaler le point produit à jeudi 10 h ? Je t’envoie la maquette avant." },
         { platform: "windows", app: "Teams", field: "# design", text: "La nouvelle maquette est en ligne. Vos retours avant vendredi midi, merci !" },
@@ -103,6 +106,8 @@ export function landingCopy(locale: Locale, { windowsAvailable, remoteRoutesPubl
         { title: "Parle", body: "À ton rythme, dans ta langue. La Voice Bar montre que le micro écoute, et où le texte sera traité." },
         { title: "C’est écrit", body: "Relâche : le texte arrive là où tu écrivais. Mail, Slack, ton éditeur de code, un formulaire web." },
       ],
+      platforms: { title: "Sur Mac comme sur PC", body: "Le même geste, la même Voice Bar. Le raccourci s’adapte au clavier de chaque système." },
+      stageLabel: "Démonstration au fil du défilement : le raccourci ouvre l’écoute, la phrase s’écrit dans Mail sur Mac, puis dans Teams sur PC.",
       onMac: "Sur Mac",
       onPc: "Sur PC",
       waveLabel: "Ta voix",
@@ -151,12 +156,30 @@ export function landingCopy(locale: Locale, { windowsAvailable, remoteRoutesPubl
       ],
       routesLabel: "Routes de traitement disponibles",
       link: "Lire le modèle de sécurité",
+      models: {
+        title: "Quatre modèles locaux au choix",
+        body: "Téléchargés une fois depuis un catalogue signé, vérifiés avant usage.",
+        items: ["Parakeet V3", "Whisper Small", "Whisper Large v3 Turbo", "Whisper Large v3"],
+      },
     },
     apps: {
       title: "Dans toutes tes apps, sur Mac et sur PC.",
       body: "Pressay écrit là où se trouve ton curseur. Si une app refuse l’insertion, le texte reste copié pour que tu le colles.",
       listLabel: "Applications compatibles",
       groups: { write: "Écrire", chat: "Discuter", code: "Coder", browse: "Naviguer et demander à une IA" },
+      cards: [
+        { label: "Mail", body: "Rédige une réponse nette sans quitter le fil.", sample: "Bonjour, voici le point demandé…" },
+        { label: "Code", body: "Donne plus de contexte à Cursor, VS Code ou ton terminal.", sample: "Ajoute un test de non-régression…" },
+        { label: "Message", body: "Parle librement. Le mode Propre garde ton ton, pas tes hésitations.", sample: "On valide ça demain matin ?" },
+      ],
+    },
+    proof: {
+      label: "Pressay en bref",
+      items: [
+        { title: "Partout", body: "Mail, Slack, navigateurs, éditeurs de code et terminaux." },
+        { title: "Local", body: "Quatre modèles, hors ligne, sans compte ni quota." },
+        { title: "Réversible", body: "Presse-papiers restauré, texte copié si l’insertion échoue." },
+      ],
     },
     compare: {
       title: "Comparer avant de choisir.",
@@ -201,6 +224,9 @@ export function landingCopy(locale: Locale, { windowsAvailable, remoteRoutesPubl
       demoLabel: "Demonstration: hold the shortcut, speak, and the sentence writes itself into the text field, on a Mac and then on a PC.",
       status: { idle: "Ready", listening: "Listening…", written: "Written" },
       local: "Local",
+      platforms: "Local dictation for macOS and Windows",
+      scrollInvite: "Scroll to step inside Pressay",
+      motion: { pause: "Pause the animation", play: "Play the animation" },
       scenes: [
         { platform: "macos", app: "Mail", field: "To: Sam · Subject: Product review", text: "Hi Sam, can we move the product review to Thursday at 10? I’ll send you the mockup before." },
         { platform: "windows", app: "Teams", field: "# design", text: "The new mockup is live. Feedback before Friday noon, please!" },
@@ -214,6 +240,8 @@ export function landingCopy(locale: Locale, { windowsAvailable, remoteRoutesPubl
         { title: "Speak", body: "At your own pace, in your language. The Voice Bar shows that the microphone is listening, and where the text is processed." },
         { title: "It’s written", body: "Let go: the text lands where you were typing. Mail, Slack, your code editor, a web form." },
       ],
+      platforms: { title: "On Mac and on PC", body: "Same gesture, same Voice Bar. The shortcut follows each system’s keyboard." },
+      stageLabel: "Scroll-driven demonstration: the shortcut opens listening, the sentence writes itself into Mail on a Mac, then into Teams on a PC.",
       onMac: "On Mac",
       onPc: "On PC",
       waveLabel: "Your voice",
@@ -262,12 +290,30 @@ export function landingCopy(locale: Locale, { windowsAvailable, remoteRoutesPubl
       ],
       routesLabel: "Available processing routes",
       link: "Read the security model",
+      models: {
+        title: "Four local models to choose from",
+        body: "Downloaded once from a signed catalog, verified before use.",
+        items: ["Parakeet V3", "Whisper Small", "Whisper Large v3 Turbo", "Whisper Large v3"],
+      },
     },
     apps: {
       title: "In all your apps, on Mac and on PC.",
       body: "Pressay writes where your cursor is. If an app refuses the insertion, the text stays copied so you can paste it.",
       listLabel: "Compatible applications",
       groups: { write: "Write", chat: "Chat", code: "Code", browse: "Browse and ask an AI" },
+      cards: [
+        { label: "Mail", body: "Draft a crisp reply without leaving the thread.", sample: "Hi, here is the update you asked for…" },
+        { label: "Code", body: "Give Cursor, VS Code or your terminal richer context.", sample: "Add a regression test…" },
+        { label: "Message", body: "Speak freely. Clean mode keeps your tone, not your hesitations.", sample: "Shall we lock this in tomorrow morning?" },
+      ],
+    },
+    proof: {
+      label: "Pressay at a glance",
+      items: [
+        { title: "Everywhere", body: "Mail, Slack, browsers, code editors and terminals." },
+        { title: "Local", body: "Four models, offline, no account and no quota." },
+        { title: "Reversible", body: "Clipboard restored, text copied if insertion fails." },
+      ],
     },
     compare: {
       title: "Compare before you choose.",

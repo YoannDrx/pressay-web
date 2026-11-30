@@ -1,0 +1,57 @@
+/* Privacy: light band, the voice's path drawn inside the computer. */
+.site.site-immersive .privacy { position: relative; padding-block: clamp(110px, 13vw, 160px); color: var(--paper-ink); background: #f3f0e9; }
+.site.site-immersive .privacy :is(h2, h3, dt) { color: var(--paper-ink); }
+.site.site-immersive .privacy-intro { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 24px clamp(32px, 5vw, 72px); align-items: end; }
+.site.site-immersive .privacy-intro h2 { font-size: clamp(3rem, 1.5rem + 5.2vw, 6rem); line-height: .88; letter-spacing: var(--display-tracking); }
+.site.site-immersive .privacy-intro p { color: var(--paper-ink-2); font-size: var(--step-1); line-height: 1.55; }
+
+.site.site-immersive .boundary {
+  --draw: 1;
+  position: relative; margin: clamp(56px, 8vw, 96px) 0 0; padding: clamp(44px, 6vw, 64px) clamp(18px, 4vw, 48px) clamp(32px, 4vw, 44px);
+  border: 1.5px dashed #b9b2a6; border-radius: 28px; background: rgb(255 255 255 / 45%);
+}
+.site.site-immersive .boundary figcaption {
+  position: absolute; top: -14px; left: 28px; padding: 3px 12px; border-radius: 999px;
+  color: var(--paper-ink); background: #f3f0e9; font-size: var(--step--1); font-weight: 650;
+}
+.site.site-immersive .boundary ol { position: relative; z-index: 1; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.site.site-immersive .boundary li { display: grid; justify-items: center; gap: 14px; text-align: center; font-weight: 650; }
+.site.site-immersive .boundary li svg {
+  width: 72px; height: 72px; padding: 20px; border-radius: 22px; color: #fff;
+  background: linear-gradient(145deg, #272532, #101016); box-shadow: 0 18px 40px -16px rgb(20 18 24 / 60%), inset 0 1px rgb(255 255 255 / 14%);
+}
+.site.site-immersive .boundary li:nth-child(2) svg { background: linear-gradient(145deg, #5266ff, #8b5cf6); }
+.site.site-immersive .boundary-line { position: absolute; left: calc(16.66% + 36px); right: calc(16.66% + 36px); top: calc(clamp(44px, 6vw, 64px) + 35px); width: auto; height: 2px; overflow: visible; }
+.site.site-immersive .boundary-line path { fill: none; stroke: #5266ff; stroke-width: 2px; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--draw)); }
+
+.site.site-immersive .privacy-detail { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.site.site-immersive .privacy-routes { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.site.site-immersive .privacy-routes li, .site.site-immersive .privacy-models {
+  padding: 22px 24px; border: 1px solid var(--paper-rule); border-radius: 18px; background: #fbf9f4;
+}
+.site.site-immersive .privacy-routes li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 12px; }
+.site.site-immersive .privacy-routes strong { font-size: var(--step-1); }
+.site.site-immersive .privacy-routes span { justify-self: start; padding: 2px 10px; border-radius: 999px; color: #0a6e4d; background: #dcf3e8; font-size: 12px; font-weight: 650; }
+.site.site-immersive .privacy-routes p { grid-column: 1 / -1; color: var(--paper-ink-2); font-size: var(--step--1); }
+.site.site-immersive .privacy-models h3 { font-size: var(--step-1); }
+.site.site-immersive .privacy-models p { margin-top: 6px; color: var(--paper-ink-2); font-size: var(--step--1); }
+.site.site-immersive .privacy-models ul { margin: 16px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.site.site-immersive .privacy-models li { padding: 7px 12px; border: 1px solid var(--paper-rule); border-radius: 10px; background: #fff; color: var(--paper-ink); font-size: 13.5px; font-weight: 600; }
+
+.site.site-immersive .trust-grid { margin: 28px 0 0; padding: 1px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--paper-rule); border-radius: 18px; overflow: hidden; }
+.site.site-immersive .trust-grid > div { min-height: 220px; padding: 28px; display: flex; flex-direction: column; justify-content: flex-end; background: #f3f0e9; }
+.site.site-immersive .trust-grid dt { font-size: clamp(1.375rem, 1.1rem + .8vw, 1.75rem); font-weight: 600; letter-spacing: -0.035em; }
+.site.site-immersive .trust-grid dd { margin: 12px 0 0; color: var(--paper-ink-2); font-size: var(--step--1); line-height: 1.6; }
+.site.site-immersive .privacy .text-arrow { margin-top: 32px; color: #2f3fd0; }
+
+@media (max-width: 960px) {
+  .site.site-immersive .privacy-intro, .site.site-immersive .privacy-detail { grid-template-columns: 1fr; }
+  .site.site-immersive .trust-grid { grid-template-columns: 1fr; }
+  .site.site-immersive .trust-grid > div { min-height: 0; }
+}
+@media (max-width: 560px) {
+  .site.site-immersive .boundary ol { grid-template-columns: 1fr; gap: 26px; }
+  .site.site-immersive .boundary-line { display: none; }
+  .site.site-immersive .boundary li { grid-template-columns: auto 1fr; justify-items: start; align-items: center; text-align: left; }
+  .site.site-immersive .boundary li svg { width: 56px; height: 56px; padding: 15px; border-radius: 17px; }
+}

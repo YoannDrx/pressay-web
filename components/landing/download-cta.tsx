@@ -16,9 +16,10 @@ export function DownloadCta({ locale, text, platform, windowsAvailable }: {
   const order: Platform[] = detected === "windows" ? ["windows", "macos"] : ["macos", "windows"];
   const names: Record<Platform, string> = { macos: "macOS", windows: "Windows" };
   return (
-    <section className="section cta" id="download" aria-labelledby="cta-title">
+    <section className="cta" id="download" aria-labelledby="cta-title" data-scroll>
+      <div className="cta-orb" aria-hidden="true" />
       <div className="shell cta-layout">
-        <div className="cta-copy">
+        <div className="cta-copy" data-reveal>
           <h2 id="cta-title">{text.title}</h2>
           <p>{text.body}</p>
         </div>
@@ -27,7 +28,7 @@ export function DownloadCta({ locale, text, platform, windowsAvailable }: {
             const primary = item === detected;
             const available = item === "macos" || windowsAvailable;
             return (
-              <li key={item} className={primary ? "is-detected" : undefined}>
+              <li key={item} className={primary ? "is-detected" : undefined} data-reveal>
                 <PlatformGlyph platform={item} />
                 <h3>{names[item]}{primary ? <span className="cta-tag">{text.detected}</span> : null}</h3>
                 <p>{systemRequirements[locale][item]}</p>

@@ -1,0 +1,43 @@
+/* Dictate and translate. */
+.site.site-immersive .translate { position: relative; background: #050509; }
+.site.site-immersive .translate-sticky { position: relative; padding-block: var(--section); overflow: clip; isolation: isolate; }
+.site.site-immersive .translate-aurora {
+  position: absolute; z-index: -1; inset: auto -20vw -40vw auto; width: 80vw; height: 80vw; border-radius: 50%;
+  background: radial-gradient(circle, rgb(157 131 255 / 30%), rgb(82 102 255 / 12%) 40%, transparent 68%);
+  filter: blur(40px); translate: calc(var(--p, .5) * -20vw) 0;
+}
+.site.site-immersive .translate-layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 88px); align-items: center; }
+.site.site-immersive .translate-head { display: grid; gap: 20px; align-content: start; }
+.site.site-immersive .translate-head h2 { font-size: clamp(2.5rem, 1.5rem + 3.3vw, 4.25rem); }
+.site.site-immersive .translate-head p { max-width: 44ch; color: var(--ink-2); font-size: var(--step-1); line-height: 1.5; }
+.site.site-immersive .translate-shortcut { display: grid; gap: 12px; margin-top: 8px; }
+.site.site-immersive .translate-shortcut > span { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.site.site-immersive .translate-shortcut small { min-width: 34px; color: var(--ink-3); font-size: var(--step--1); font-weight: 600; }
+
+.site.site-immersive .morph {
+  position: relative; margin: 0; overflow: hidden; display: grid;
+  border: 1px solid rgb(255 255 255 / 12%); border-radius: 24px;
+  background: linear-gradient(160deg, rgb(28 26 40 / 90%), rgb(10 10 16 / 92%));
+  box-shadow: inset 0 1px rgb(255 255 255 / 8%), 0 40px 100px rgb(0 0 0 / 45%);
+}
+.site.site-immersive .morph-row { padding: clamp(24px, 3.5vw, 40px); display: grid; gap: 14px; }
+.site.site-immersive .morph-said { border-bottom: 1px solid rgb(255 255 255 / 9%); }
+.site.site-immersive .morph-label { display: inline-flex; align-items: center; gap: 12px; color: var(--ink-3); font-size: var(--step--1); font-weight: 600; }
+.site.site-immersive .morph-label .wave { height: 18px; }
+.site.site-immersive .morph-said p { color: #d2cfda; font-size: var(--step-1); line-height: 1.55; }
+.site.site-immersive .morph-written { background: radial-gradient(circle at 85% 0, rgb(157 131 255 / 18%), transparent 55%); }
+.site.site-immersive .morph-written .morph-label { color: var(--transform); }
+.site.site-immersive .morph-written p { color: #fff; font: 400 clamp(1.5rem, 1.1rem + 1.5vw, 2.25rem)/1.3 var(--font-text); }
+.site.site-immersive .morph span { display: inline-block; white-space: pre; }
+.site.site-immersive .morph-beam { display: none; }
+
+.site.site-immersive .translate-plans { grid-column: 2; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.site.site-immersive .translate-plans > div { padding: 20px 22px; border: 1px solid rgb(255 255 255 / 10%); border-radius: 16px; background: rgb(255 255 255 / 3%); }
+.site.site-immersive .translate-plans dt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 650; }
+.site.site-immersive .translate-plans dd { margin: 6px 0 0; color: var(--ink-2); font-size: var(--step--1); }
+
+@media (max-width: 960px) {
+  .site.site-immersive .translate-layout { grid-template-columns: 1fr; }
+  .site.site-immersive .translate-plans { grid-column: auto; }
+}
+@media (max-width: 560px) { .site.site-immersive .translate-plans { grid-template-columns: 1fr; } }

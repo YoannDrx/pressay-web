@@ -1,0 +1,54 @@
+/* Modes: the orbit around the shortcut key, on a violet planet. */
+.site.site-immersive .modes { position: relative; padding-block: clamp(110px, 13vw, 170px); overflow: hidden; isolation: isolate; background: var(--night-2); }
+.site.site-immersive .planet-glow {
+  position: absolute; z-index: -1; width: 820px; height: 820px; right: -240px; top: 50%; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #7587ff, rgb(107 66 196 / 46%) 32%, rgb(12 10 22 / 20%) 66%, transparent 69%);
+  box-shadow: 0 0 180px rgb(84 96 255 / 20%);
+  translate: 0 calc(-50% + (0.5 - var(--p, .5)) * 30%); scale: calc(.9 + var(--p, .5) * .2);
+}
+.site.site-immersive .modes-layout { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(40px, 6vw, 80px); align-items: center; }
+.site.site-immersive .modes-head { display: grid; gap: 18px; align-content: start; }
+.site.site-immersive .modes-head h2 { font-size: clamp(3rem, 1.6rem + 4.6vw, 5.5rem); line-height: .9; letter-spacing: var(--display-tracking); }
+.site.site-immersive .modes-head p { max-width: 46ch; color: var(--ink-2); font-size: var(--step-0); line-height: 1.65; }
+.site.site-immersive .modes-note { color: var(--ink-3) !important; font-size: var(--step--1) !important; }
+
+.site.site-immersive .orbit-wrap { display: grid; gap: 22px; }
+.site.site-immersive .orbit { --spin: calc(var(--p, .5) * 70deg - 35deg); position: relative; width: min(100%, 600px); aspect-ratio: 1.35; margin-inline: auto; perspective: 900px; }
+.site.site-immersive .orbit-ring { position: absolute; inset: 6% 2%; border: 1px solid rgb(255 255 255 / 14%); border-radius: 50%; transform: rotateX(62deg); }
+.site.site-immersive .orbit-ring-outer { inset: -4% -8%; border-style: dashed; border-color: rgb(255 255 255 / 9%); animation: orbit-spin 60s linear infinite; }
+.site.site-immersive .orbit-core {
+  position: absolute; left: 50%; top: 50%; width: clamp(110px, 15vw, 160px); aspect-ratio: 1; display: grid; place-items: center; translate: -50% -50%;
+  border: 1px solid rgb(255 255 255 / 18%); border-radius: 28%; background: linear-gradient(145deg, #272532, #101016);
+  box-shadow: inset 0 2px rgb(255 255 255 / 12%), inset 0 -18px 30px rgb(0 0 0 / 40%), 0 0 90px rgb(101 113 255 / 35%);
+}
+.site.site-immersive .orbit-core span { color: #e3e2ea; font-size: clamp(36px, 4.4vw, 52px); font-weight: 300; }
+.site.site-immersive .orbit-core small { position: absolute; bottom: 14%; color: #9a94a3; font-size: 11px; letter-spacing: .04em; }
+.site.site-immersive .orbit-tabs { position: absolute; inset: 0; }
+.site.site-immersive .orbit-mode {
+  --a: calc(var(--i) / var(--count, 5) * 360deg - 90deg + var(--spin));
+  position: absolute; left: calc(50% + cos(var(--a)) * 44%); top: calc(50% + sin(var(--a)) * 38%);
+  translate: -50% -50%; scale: calc(.9 + (sin(var(--a)) + 1) * .07); z-index: calc(2 + round(sin(var(--a)) * 2));
+  min-height: 46px; padding: 0 14px 0 16px; display: inline-flex; align-items: center; gap: 9px;
+  border: 1px solid rgb(255 255 255 / 15%); border-radius: 13px; color: #e6e4ec; background: rgb(21 19 28 / 82%);
+  box-shadow: 0 18px 45px rgb(0 0 0 / 30%); backdrop-filter: blur(12px);
+  font: 600 14px/1 var(--font-body); cursor: pointer; white-space: nowrap;
+  transition: border-color .2s, background-color .2s, box-shadow .3s;
+}
+.site.site-immersive .orbit-mode:hover { border-color: rgb(255 255 255 / 34%); }
+.site.site-immersive .orbit-mode[aria-selected="true"] { border-color: #a9b3ff; background: #232247; box-shadow: 0 0 0 4px rgb(133 149 255 / 18%), 0 18px 45px rgb(0 0 0 / 30%); }
+.site.site-immersive .orbit-mode .plan-tag { height: 20px; font-size: 11px; }
+
+.site.site-immersive .mode-sheet { display: grid; overflow: hidden; border: 1px solid rgb(255 255 255 / 12%); border-radius: 20px; background: rgb(14 13 20 / 82%); backdrop-filter: blur(14px); }
+.site.site-immersive .mode-sheet > div { padding: 20px 24px; display: grid; gap: 8px; }
+.site.site-immersive .mode-sheet span { color: var(--ink-3); font-size: 13px; font-weight: 600; }
+.site.site-immersive .mode-spoken { border-bottom: 1px solid rgb(255 255 255 / 9%); }
+.site.site-immersive .mode-spoken p { color: #a9a4b2; font-style: italic; line-height: 1.55; }
+.site.site-immersive .mode-output span { color: var(--signal-ink); }
+.site.site-immersive .mode-output p { min-height: 3.3em; color: #fff; font: 400 var(--step-1)/1.5 var(--font-text); animation: mode-in .5s var(--ease-out) both; }
+
+@media (max-width: 960px) { .site.site-immersive .modes-layout { grid-template-columns: 1fr; } }
+@media (max-width: 560px) {
+  .site.site-immersive .orbit { aspect-ratio: 1; }
+  .site.site-immersive .orbit-mode { min-height: 42px; padding: 0 10px 0 12px; font-size: 13px; }
+  .site.site-immersive .orbit-mode .plan-tag { display: none; }
+}

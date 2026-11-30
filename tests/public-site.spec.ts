@@ -242,7 +242,8 @@ test("landing navigation and compatibility wall are accessible", async ({
     "src",
     /^\/brand-icons\/(logos|simple)-[a-z-]+\.svg$/,
   );
-  await brandIcons.first().scrollIntoViewIfNeeded();
+  // The rows drift, so scroll to the (static) wall rather than to a logo.
+  await wall.scrollIntoViewIfNeeded();
   await expect
     .poll(() => brandIcons.first().evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0);
@@ -288,24 +289,35 @@ test("processing routes list only validated routes, Local first", async ({
     await expect(routes.getByRole("listitem").nth(index).locator("strong")).toHaveText(route);
 });
 
-test("the hero demonstration can be paused and has a reduced-motion fallback", async ({
+test("the landing motion can be paused and has a calm reduced-motion version", async ({
   page,
 }) => {
   await page.goto("/en");
-  const demo = page.locator(".demo");
-  await expect(demo.getByRole("img")).toHaveAttribute("aria-label", /Demonstration/);
-  // The loop starts on its own and can be paused (WCAG 2.2.2).
-  await page.getByRole("button", { name: "Pause" }).click();
-  await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+  const frame = page.locator(".site-immersive");
+  await expect(frame).toHaveAttribute("data-motion", "on");
+  await expect(page.locator("#how .stage")).toHaveAttribute("aria-label", /demonstration/);
+  // Looping motion can be paused (WCAG 2.2.2).
+  await page.getByRole("button", { name: "Pause the animation" }).click();
+  await expect(frame).toHaveAttribute("data-paused", "");
+  await page.getByRole("button", { name: "Play the animation" }).click();
+  await expect(frame).not.toHaveAttribute("data-paused", "");
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en");
-  // Reduced motion shows the finished first scene and no animation control.
-  await expect(demo).toHaveAttribute("data-phase", "written");
-  await expect(demo.locator(".demo-text")).toContainText("Hi Sam, can we move the product review");
-  await expect(demo.locator(".demo-text span").last()).toBeVisible();
-  await expect(page.getByRole("button", { name: "Pause" })).toHaveCount(0);
-  await expect(demo.locator(".voice-wave i").first()).toHaveCSS("animation-name", "none");
+  // Reduced motion: no scroll scrubbing, no WebGL, every chapter readable and
+  // both windows showing their finished text.
+  await expect(frame).toHaveAttribute("data-motion", "reduced");
+  await expect(frame).not.toHaveAttribute("data-field", "on");
+  await expect(page.getByRole("button", { name: "Pause the animation" })).toHaveCount(0);
+  await expect(page.locator("#how .story-chapter h3")).toHaveText([
+    "Press", "Speak", "It’s written", "On Mac and on PC",
+  ].slice(0, await page.locator("#how .story-chapter").count()));
+  for (const chapter of await page.locator("#how .story-chapter").all())
+    await expect(chapter).toBeVisible();
+  await expect(page.locator(".face-macos .window-text")).toContainText("Hi Sam, can we move the product review");
+  await expect(page.locator(".face-macos .window-text span").last()).toHaveCSS("opacity", "1");
+  await expect(page.locator(".marquee-clone").first()).toBeHidden();
+  await expect(page.locator(".hud-wave i").first()).toHaveCSS("animation-name", "none");
 });
 
 test("expanded legal pages expose identity, privacy and withdrawal routes", async ({
