@@ -1,4 +1,5 @@
 import { ArrowGlyph } from "@/components/landing/glyphs";
+import { Scrub } from "@/components/landing/scrub";
 import type { LandingCopy, Locale } from "@/lib/content";
 import { processingRouteContent } from "@/lib/processing-route-content";
 import type { PublicProcessingRoute } from "@/lib/public-release-capabilities";
@@ -25,8 +26,8 @@ export function Privacy({ locale, text, routes }: { locale: Locale; text: Landin
     <section className="privacy" id="privacy" aria-labelledby="privacy-title" data-scroll>
       <div className="shell">
         <div className="privacy-intro" data-reveal>
-          <h2 id="privacy-title">{text.title}</h2>
-          <p>{text.body}</p>
+          <h2 id="privacy-title" className="scrub" data-scroll><Scrub text={text.title} /></h2>
+          <p className="scrub" data-scroll><Scrub text={text.body} /></p>
         </div>
         <figure className="boundary">
           <figcaption>{fr ? "Ton Mac ou ton PC" : "Your Mac or PC"}</figcaption>

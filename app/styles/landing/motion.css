@@ -4,11 +4,21 @@
  * --p is each section's scroll progress, from 0 to 1.
  */
 
-/* Hero: pinned while the voice turns into text. */
-.site.site-immersive[data-motion="on"] .hero { height: 150svh; }
+/* Hero: pinned while the voice turns into the mantra. The copy steps back
+   first, the particles write the mantra (0.04 → 0.62), it holds, then rushes
+   past the camera (0.84 → 1). */
+.site.site-immersive[data-motion="on"] .hero { height: 230svh; }
 .site.site-immersive[data-motion="on"] .hero-stage { position: sticky; top: 0; height: 100svh; min-height: 0; }
-.site.site-immersive[data-motion="on"] .hero-copy { translate: 0 calc(var(--p, 0) * -16vh); scale: calc(1 - var(--p, 0) * .08); opacity: calc(1 - var(--p, 0) * 1.7); }
-.site.site-immersive[data-motion="on"] .hero-foot { opacity: calc(1 - var(--p, 0) * 4); }
+.site.site-immersive[data-motion="on"] .hero-copy { translate: 0 calc(var(--p, 0) * -34vh); scale: calc(1 - var(--p, 0) * .22); opacity: calc(1 - var(--p, 0) * 3.4); }
+.site.site-immersive[data-motion="on"] .hero-foot { opacity: calc(1 - var(--p, 0) * 6); }
+.site.site-immersive[data-motion="on"] .hero-aurora { opacity: calc(1 - var(--p, 0) * .5); scale: calc(1 + var(--p, 0) * .35); }
+/* Without WebGL the mantra is drawn in CSS dots. */
+.site.site-immersive[data-motion="on"]:not([data-field="on"]) .hero-mantra {
+  display: grid; opacity: calc(clamp(0, (var(--p, 0) - .28) * 5, 1) * (1 - clamp(0, (var(--p, 0) - .86) * 7, 1)));
+  scale: calc(.9 + clamp(0, (var(--p, 0) - .28) * 2, .1) + clamp(0, (var(--p, 0) - .86) * 4, .5));
+}
+.site.site-immersive[data-motion="on"]:not([data-field="on"]) .hero-voice { opacity: calc(1 - var(--p, 0) * 3.4); }
+.site.site-immersive[data-motion="on"] [data-magnet] { translate: var(--mgx, 0) var(--mgy, 0); transition: translate .45s var(--ease-out), border-color .2s, background-color .2s; }
 
 /* Story: pinned, one chapter per step of the scroll. */
 .site.site-immersive[data-motion="on"] .story[data-scenes="4"] { height: 460svh; }
@@ -32,10 +42,11 @@
 
 .site.site-immersive[data-motion="on"] .stage-card {
   height: min(460px, 56svh); display: block; transform-style: preserve-3d;
-  transform: rotateY(calc(-10deg + var(--p, 0) * 14deg)) rotateX(calc(5deg - var(--p, 0) * 5deg));
+  transform: rotateY(calc(-10deg + var(--p, 0) * 14deg + var(--tx, 0) * 8deg)) rotateX(calc(5deg - var(--p, 0) * 5deg - var(--ty, 0) * 6deg));
   transition: transform 1s var(--ease-out);
 }
-.site.site-immersive[data-motion="on"] .story[data-scene="3"] .stage-card { transform: rotateY(calc(170deg + var(--p, 0) * 14deg)) rotateX(calc(5deg - var(--p, 0) * 5deg)); }
+.site.site-immersive[data-motion="on"] .story[data-scene="3"] .stage-card { transform: rotateY(calc(170deg + var(--p, 0) * 14deg + var(--tx, 0) * 8deg)) rotateX(calc(5deg - var(--p, 0) * 5deg - var(--ty, 0) * 6deg)); }
+.site.site-immersive[data-motion="on"] .stage-glow { translate: calc(var(--tx, 0) * -30px) calc(var(--ty, 0) * -20px); transition: translate 1.2s var(--ease-out); }
 .site.site-immersive[data-motion="on"] .stage-face { position: absolute; inset: 0; padding-bottom: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .site.site-immersive[data-motion="on"] .face-windows { transform: rotateY(180deg); }
 .site.site-immersive[data-motion="on"] .window { height: calc(100% - 34px); }
@@ -85,6 +96,19 @@
 .site.site-immersive[data-motion="on"] .boundary li:nth-child(2) { opacity: calc(.35 + min(1, var(--draw) * 2) * .65); }
 .site.site-immersive[data-motion="on"] .boundary li:nth-child(3) { opacity: calc(.35 + clamp(0, calc((var(--draw) - .5) * 2), 1) * .65); }
 @media (max-width: 560px) { .site.site-immersive[data-motion="on"] .boundary::after { display: none; } }
+
+/* Scrubbed reading: the words light up one by one as the line crosses the screen. */
+.site.site-immersive[data-motion="on"] .scrub .scrub-word { opacity: clamp(.16, calc((var(--p, 1) - .12 - var(--wn) * .28) * 9 + .16), 1); }
+
+/* Closing cards lean toward the pointer, a glint follows it. */
+.site.site-immersive[data-motion="on"] .cta-platforms li[data-tilt] {
+  position: relative; transform: perspective(1000px) rotateY(calc(var(--tx, 0) * 6deg)) rotateX(calc(var(--ty, 0) * -6deg));
+  transition: opacity .8s ease var(--delay, 0s), translate .9s var(--ease-out) var(--delay, 0s), transform .6s var(--ease-out);
+}
+.site.site-immersive[data-motion="on"] .cta-platforms li[data-tilt]::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(circle at calc(50% + var(--tx, 0) * 50%) calc(50% + var(--ty, 0) * 50%), rgb(255 255 255 / 11%), transparent 55%);
+}
 
 /* Entrances: content is visible by default and only waits while motion runs. */
 .site.site-immersive [data-reveal] { transition: opacity .8s ease var(--delay, 0s), translate .9s var(--ease-out) var(--delay, 0s); }

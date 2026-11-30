@@ -12,7 +12,9 @@ import type { VoiceField } from "@/components/landing/voice-field";
  *   else measures its passage through the viewport. `data-scenes="n"` also
  *   sets `data-scene` to the current chapter.
  * - `[data-reveal]` elements get `data-visible` once they enter the viewport.
- * - The hero's voice field (raw WebGL) starts after the page has loaded.
+ * - The hero's voice field (raw WebGL) starts on the first gesture.
+ * - `[data-tilt]` cards get `--tx`/`--ty` (pointer, -1 → 1) and
+ *   `[data-magnet]` buttons `--mgx`/`--mgy`, for a mouse only.
  *
  * With prefers-reduced-motion none of this runs: no scroll scrubbing, no
  * parallax, no WebGL. The root's `data-motion` attribute drives the CSS.
@@ -111,9 +113,35 @@ function animate(root: HTMLElement) {
       hero?.style.setProperty("--mx", x.toFixed(3));
       hero?.style.setProperty("--my", y.toFixed(3));
     }
-    field?.setPointer(heroVisible ? x : null);
+    field?.setPointer(heroVisible ? { x, y } : null);
+    if (!tiltFrame) tiltFrame = requestAnimationFrame(() => tilt(event.clientX, event.clientY));
   };
   const onLeave = () => field?.setPointer(null);
+
+  // Cards marked [data-tilt] lean toward the pointer (only while on screen);
+  // [data-magnet] buttons are drawn a few pixels toward it.
+  const tilted = Array.from(root.querySelectorAll<HTMLElement>("[data-tilt]"));
+  const magnets = Array.from(root.querySelectorAll<HTMLElement>("[data-magnet]"));
+  let tiltFrame = 0;
+  const tilt = (clientX: number, clientY: number) => {
+    tiltFrame = 0;
+    for (const element of tilted) {
+      const rect = element.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > window.innerHeight) continue;
+      const tx = clamp(((clientX - rect.left) / rect.width) * 1.2 - 0.1) * 2 - 1;
+      const ty = clamp(((clientY - rect.top) / rect.height) * 1.2 - 0.1) * 2 - 1;
+      element.style.setProperty("--tx", tx.toFixed(3));
+      element.style.setProperty("--ty", ty.toFixed(3));
+    }
+    for (const element of magnets) {
+      const rect = element.getBoundingClientRect();
+      const dx = clientX - (rect.left + rect.width / 2);
+      const dy = clientY - (rect.top + rect.height / 2);
+      const near = Math.hypot(dx, dy) < Math.max(rect.width, rect.height);
+      element.style.setProperty("--mgx", near ? `${(dx * 0.18).toFixed(1)}px` : "0px");
+      element.style.setProperty("--mgy", near ? `${(dy * 0.28).toFixed(1)}px` : "0px");
+    }
+  };
   const onPause = () => schedule();
 
   // The voice field wakes up with the visitor's first gesture (pointer,
@@ -129,7 +157,12 @@ function animate(root: HTMLElement) {
     if (!canvas || disposed) return;
     const run = () => import("@/components/landing/voice-field").then(({ createVoiceField }) => {
       if (disposed) return;
-      field = createVoiceField(canvas, { dense: window.matchMedia("(min-width: 900px)").matches });
+      const heading = root.querySelector("h1");
+      field = createVoiceField(canvas, {
+        dense: window.matchMedia("(min-width: 900px)").matches,
+        mantra: (canvas.dataset.mantra ?? "Pressay").split("|"),
+        font: heading ? getComputedStyle(heading).fontFamily : "sans-serif",
+      });
       if (field) root.dataset.field = "on";
       update();
     });
@@ -150,6 +183,7 @@ function animate(root: HTMLElement) {
     disposed = true;
     window.cancelIdleCallback?.(idle);
     cancelAnimationFrame(frame);
+    cancelAnimationFrame(tiltFrame);
     observer.disconnect();
     wakeEvents.forEach((name) => window.removeEventListener(name, startField));
     window.removeEventListener("scroll", schedule);
