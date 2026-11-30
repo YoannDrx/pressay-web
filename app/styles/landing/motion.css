@@ -98,7 +98,7 @@
   .site.site-immersive .hero-key { display: none; }
 }
 
-@keyframes line-rise { from { translate: 0 108%; } }
+@keyframes voice-light { from { background-position: 0 0; } }
 @keyframes fade-up { from { opacity: 0; translate: 0 18px; } }
 @keyframes orb-drift { to { transform: translate3d(5vw, 3vw, 0) scale(1.08); } }
 @keyframes key-float { to { translate: 0 -22px; } }

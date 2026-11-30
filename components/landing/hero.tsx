@@ -52,8 +52,8 @@ export function Hero({ locale, text, platform, windowsAvailable }: {
           <p className="hero-free">{text.free}</p>
         </div>
         <div className="hero-foot">
-          <a className="scroll-invite" href="#how">
-            <span>{text.scrollInvite}</span>
+          <a className="scroll-invite" href="#how" aria-label={text.scrollInvite}>
+            <span aria-hidden="true">{text.scrollInvite}</span>
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4" /></svg>
           </a>
           <MotionToggle pauseLabel={text.motion.pause} playLabel={text.motion.play} />

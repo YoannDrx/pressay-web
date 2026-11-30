@@ -59,11 +59,13 @@
   margin: 22px 0 26px; font-size: clamp(3.4rem, 1.2rem + 7.8vw, 8.5rem); font-weight: 590;
   line-height: .9; letter-spacing: -0.07em; text-wrap: balance;
 }
-.site.site-immersive .hero-line { display: block; overflow: clip; padding: .14em .06em .08em; margin: -.14em -.06em -.08em; }
-.site.site-immersive .hero-line > span { display: inline-block; animation: line-rise 1.15s var(--ease-out) both; }
+/* The headline is painted at once (it is the page's largest paint); the
+   spoken line then catches the light, sweeping from white to the voice hues. */
+.site.site-immersive .hero-line { display: block; }
 .site.site-immersive .hero-line-voice > span {
-  color: transparent; animation-delay: .1s;
-  background: linear-gradient(105deg, #fff 10%, #a8ebf9 49%, #c9b9ff 90%); -webkit-background-clip: text; background-clip: text;
+  color: transparent; background: linear-gradient(105deg, #fff 0 30%, #a8ebf9 55%, #c9b9ff 80%, #fff 100%) 0 0 / 220% 100%;
+  -webkit-background-clip: text; background-clip: text; background-position: 62% 0;
+  animation: voice-light 2.2s .2s var(--ease-out) both;
 }
 .site.site-immersive .hero-lede { max-width: 640px; margin: 0 auto; color: rgb(235 235 245 / 72%); font-size: clamp(1.0625rem, .95rem + .45vw, 1.3125rem); line-height: 1.55; text-wrap: pretty; animation: fade-up .9s .35s var(--ease-out) both; }
 .site.site-immersive .hero-actions { margin-top: 34px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; animation: fade-up .9s .45s var(--ease-out) both; }

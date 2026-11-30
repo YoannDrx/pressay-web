@@ -116,12 +116,16 @@ function animate(root: HTMLElement) {
   const onLeave = () => field?.setPointer(null);
   const onPause = () => schedule();
 
-  // The voice field waits for the load event and an idle moment, so it never
-  // competes with the first paint or the main thread on load.
+  // The voice field wakes up with the visitor's first gesture (pointer,
+  // touch, wheel, key or scroll), on an idle moment: it never competes with
+  // the first paint or the main thread during load. The CSS waveform stands
+  // in until then.
   let disposed = false;
   let idle = 0;
   const canvas = root.querySelector<HTMLCanvasElement>("canvas.voice-field");
+  const wakeEvents = ["pointermove", "pointerdown", "touchstart", "wheel", "keydown", "scroll"] as const;
   const startField = () => {
+    wakeEvents.forEach((name) => window.removeEventListener(name, startField));
     if (!canvas || disposed) return;
     const run = () => import("@/components/landing/voice-field").then(({ createVoiceField }) => {
       if (disposed) return;
@@ -129,11 +133,10 @@ function animate(root: HTMLElement) {
       if (field) root.dataset.field = "on";
       update();
     });
-    const requestIdle = window.requestIdleCallback ?? ((callback: () => void) => window.setTimeout(callback, 600));
-    idle = requestIdle(run) as number;
+    const requestIdle = window.requestIdleCallback ?? ((callback: () => void) => window.setTimeout(callback, 200));
+    idle = requestIdle(run, { timeout: 800 }) as number;
   };
-  if (document.readyState === "complete") startField();
-  else window.addEventListener("load", startField, { once: true });
+  wakeEvents.forEach((name) => window.addEventListener(name, startField, { passive: true, once: true }));
 
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", schedule, { passive: true });
@@ -148,7 +151,7 @@ function animate(root: HTMLElement) {
     window.cancelIdleCallback?.(idle);
     cancelAnimationFrame(frame);
     observer.disconnect();
-    window.removeEventListener("load", startField);
+    wakeEvents.forEach((name) => window.removeEventListener(name, startField));
     window.removeEventListener("scroll", schedule);
     window.removeEventListener("resize", schedule);
     window.removeEventListener("pointermove", onPointer);
