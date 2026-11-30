@@ -18,9 +18,11 @@ export const consumerMediator: {
 /**
  * VAT regime of the publisher. "franchise" displays the mandatory
  * "TVA non applicable, art. 293 B du CGI" wording; "standard" displays prices
- * including VAT. Confirm with the accountant before the paid launch.
+ * including VAT. The publisher is a micro-enterprise under the VAT franchise
+ * (confirmed by the owner on 2026-11-30); switch to "standard" and add the
+ * French VAT registration in Stripe Tax if that ever changes.
  */
-export const vatRegime: "standard" | "franchise" = "standard";
+export const vatRegime: "standard" | "franchise" = "franchise";
 
 /** Hosting provider (LCEN art. 6-III). */
 export const hostingProvider = {

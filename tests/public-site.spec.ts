@@ -376,7 +376,11 @@ test("English routes expose factual pricing and the current launch state", async
   await expect(
     page.getByText("Encrypted sync between your devices", { exact: true }),
   ).toBeVisible();
-  await expect(page.getByText("incl. VAT").first()).toBeVisible();
+  await expect(
+    page.getByText("VAT not applicable (French General Tax Code, art. 293 B)", {
+      exact: false,
+    }).first(),
+  ).toBeVisible();
 });
 
 test("download page exposes the public release channel and checksum", async ({
