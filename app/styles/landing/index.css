@@ -1,0 +1,17 @@
+/*
+ * Landing stylesheet (components/landing-page.tsx). The landing keeps the
+ * cinematic night palette of the original Pressay site: deep night, cyan and
+ * violet light, very large tightly set type, light "paper" sections in
+ * between. Motion is layered on by components/landing/motion.tsx through
+ * `data-motion="on"` on the frame; without it (no script, reduced motion)
+ * every section renders finished and static.
+ */
+@import "./frame.css";
+@import "./hero.css";
+@import "./story.css";
+@import "./translate.css";
+@import "./everywhere.css";
+@import "./modes.css";
+@import "./privacy.css";
+@import "./closing.css";
+@import "./motion.css";

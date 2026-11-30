@@ -4,14 +4,18 @@ import { Apps } from "@/components/landing/apps";
 import { DownloadCta } from "@/components/landing/download-cta";
 import { Faq } from "@/components/landing/faq";
 import { Hero } from "@/components/landing/hero";
-import { HowItWorks } from "@/components/landing/how-it-works";
+import { LandingMotion } from "@/components/landing/motion";
 import { Modes } from "@/components/landing/modes";
 import { Privacy } from "@/components/landing/privacy";
+import { Proof } from "@/components/landing/proof";
+import { Story } from "@/components/landing/story";
 import { Translate } from "@/components/landing/translate";
 import { Pricing } from "@/components/pricing";
 import { SiteFrame } from "@/components/site-frame";
+import "@/app/styles/landing/index.css";
 import type { Locale } from "@/lib/content";
 import { landingCopy } from "@/lib/content";
+import { display } from "@/lib/fonts-immersive";
 import { defaults as pageDefaults } from "@/lib/page-metadata";
 import { publicReleaseCapabilities } from "@/lib/public-release-capabilities";
 import { getWindowsRelease } from "@/lib/release";
@@ -36,7 +40,7 @@ export async function LandingPage({ locale }: { locale: Locale }) {
       : []),
   ];
   return (
-    <SiteFrame locale={locale}>
+    <SiteFrame locale={locale} immersive fontClasses={display.variable}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -56,23 +60,24 @@ export async function LandingPage({ locale }: { locale: Locale }) {
       />
       <main id="main" className="landing">
         <Hero locale={locale} text={text.hero} platform={platform} windowsAvailable={windowsAvailable} />
-        <HowItWorks locale={locale} text={text.how} />
+        <Story locale={locale} text={text.how} hero={text.hero} windowsAvailable={windowsAvailable} />
         <Translate locale={locale} text={text.translate} />
+        <Apps locale={locale} text={text.apps} windowsAvailable={windowsAvailable} />
         <Modes locale={locale} text={text.modes} />
         <Privacy locale={locale} text={text.privacy} routes={release.processingRoutes} />
-        <Apps locale={locale} text={text.apps} windowsAvailable={windowsAvailable} />
-        <section className="section" id="compare" aria-labelledby="compare-title">
+        <Proof text={text.proof} />
+        <section className="section dark-section" id="compare" aria-labelledby="compare-title">
           <div className="shell">
-            <div className="section-head">
+            <div className="section-head" data-reveal>
               <h2 id="compare-title">{text.compare.title}</h2>
               <p>{text.compare.body}</p>
             </div>
             <ComparisonTable locale={locale} />
           </div>
         </section>
-        <section className="section" id="pricing" aria-labelledby="pricing-title">
+        <section className="section dark-section pricing-band" id="pricing" aria-labelledby="pricing-title">
           <div className="shell">
-            <div className="section-head">
+            <div className="section-head" data-reveal>
               <h2 id="pricing-title">{text.pricing.title}</h2>
               <p>{text.pricing.body}</p>
             </div>
@@ -85,6 +90,7 @@ export async function LandingPage({ locale }: { locale: Locale }) {
         <Faq text={text.faq} />
         <DownloadCta locale={locale} text={text.cta} platform={platform} windowsAvailable={windowsAvailable} />
       </main>
+      <LandingMotion />
     </SiteFrame>
   );
 }
