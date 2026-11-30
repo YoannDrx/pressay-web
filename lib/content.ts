@@ -92,6 +92,7 @@ export function landingCopy(locale: Locale, { windowsAvailable, remoteRoutesPubl
       local: "Local",
       platforms: "Dictée locale pour macOS et Windows",
       scrollInvite: "Fais défiler pour entrer dans Pressay",
+      mantra: ["Dis-le.", "Pressay l’écrit."],
       motion: { pause: "Mettre l’animation en pause", play: "Relancer l’animation" },
       scenes: [
         { platform: "macos", app: "Mail", field: "À : Camille · Objet : Point produit", text: "Salut Camille, on peut décaler le point produit à jeudi 10 h ? Je t’envoie la maquette avant." },
@@ -226,6 +227,7 @@ export function landingCopy(locale: Locale, { windowsAvailable, remoteRoutesPubl
       local: "Local",
       platforms: "Local dictation for macOS and Windows",
       scrollInvite: "Scroll to step inside Pressay",
+      mantra: ["Say it.", "Pressay writes it."],
       motion: { pause: "Pause the animation", play: "Play the animation" },
       scenes: [
         { platform: "macos", app: "Mail", field: "To: Sam · Subject: Product review", text: "Hi Sam, can we move the product review to Thursday at 10? I’ll send you the mockup before." },

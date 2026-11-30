@@ -5,8 +5,9 @@ import { copy, type LandingCopy, type Locale, type Platform } from "@/lib/conten
 
 /**
  * Cinematic opening: the promise in very large type, two floating keycaps and
- * the voice field (WebGL, started after load). Scrolling through the hero
- * turns the waveform into lines of text before the story takes over.
+ * the voice field (WebGL, started on the first gesture). Scrolling through
+ * the hero turns the waveform into the mantra, written in dots, before the
+ * story takes over. A CSS dotted mantra stands in when WebGL is unavailable.
  */
 export function Hero({ locale, text, platform, windowsAvailable }: {
   locale: Locale;
@@ -22,7 +23,8 @@ export function Hero({ locale, text, platform, windowsAvailable }: {
     <section className="hero" aria-labelledby="hero-title" data-scroll="pin">
       <div className="hero-stage">
         <div className="hero-aurora" aria-hidden="true" />
-        <canvas className="voice-field" aria-hidden="true" />
+        <canvas className="voice-field" aria-hidden="true" data-mantra={text.mantra.join("|")} />
+        <p className="hero-mantra" aria-hidden="true">{text.mantra.map((line) => <span key={line}>{line}</span>)}</p>
         <div className="hero-voice" aria-hidden="true">
           {Array.from({ length: 24 }, (_, index) => <i key={index} style={{ "--i": index, "--h": `${10 + ((index * 7) % 26)}px` } as CSSProperties} />)}
         </div>
@@ -36,7 +38,7 @@ export function Hero({ locale, text, platform, windowsAvailable }: {
           </h1>
           <p className="hero-lede">{text.lede}</p>
           <div className="hero-actions">
-            <a className="button button-primary button-large" href={`/${locale}/download#${primary}`}>
+            <a className="button button-primary button-large" data-magnet href={`/${locale}/download#${primary}`}>
               <PlatformGlyph platform={primary} />
               {copy[locale].download[primary]}
             </a>

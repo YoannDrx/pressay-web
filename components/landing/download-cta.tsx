@@ -1,4 +1,5 @@
 import { PlatformGlyph } from "@/components/landing/glyphs";
+import { Scrub } from "@/components/landing/scrub";
 import { copy, systemRequirements, type LandingCopy, type Locale, type Platform } from "@/lib/content";
 
 /**
@@ -20,7 +21,7 @@ export function DownloadCta({ locale, text, platform, windowsAvailable }: {
       <div className="cta-orb" aria-hidden="true" />
       <div className="shell cta-layout">
         <div className="cta-copy" data-reveal>
-          <h2 id="cta-title">{text.title}</h2>
+          <h2 id="cta-title" className="scrub" data-scroll><Scrub text={text.title} /></h2>
           <p>{text.body}</p>
         </div>
         <ul className="cta-platforms">
@@ -28,7 +29,7 @@ export function DownloadCta({ locale, text, platform, windowsAvailable }: {
             const primary = item === detected;
             const available = item === "macos" || windowsAvailable;
             return (
-              <li key={item} className={primary ? "is-detected" : undefined} data-reveal>
+              <li key={item} className={primary ? "is-detected" : undefined} data-reveal data-tilt>
                 <PlatformGlyph platform={item} />
                 <h3>{names[item]}{primary ? <span className="cta-tag">{text.detected}</span> : null}</h3>
                 <p>{systemRequirements[locale][item]}</p>

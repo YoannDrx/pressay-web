@@ -47,7 +47,7 @@ export function Story({ locale, text, hero, windowsAvailable }: {
             </ol>
             <div className="story-progress" aria-hidden="true">{chapters.map((chapter) => <i key={chapter.title} />)}</div>
           </div>
-          <div className="stage" role="img" aria-label={text.stageLabel}>
+          <div className="stage" role="img" aria-label={text.stageLabel} data-tilt>
             <div className="stage-glow" aria-hidden="true" />
             <div className="stage-card">
               <StageFace platform="macos" scene={mac} keys={shortcuts[locale].macos.dictate} status={hero.status} local={hero.local} />

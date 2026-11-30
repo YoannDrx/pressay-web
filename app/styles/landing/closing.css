@@ -52,7 +52,7 @@
 .site.site-immersive .cta-tag { padding: 2px 9px; border-radius: 999px; color: var(--signal-ink); background: var(--signal-wash); font-size: 12px; font-weight: 650; }
 .site.site-immersive .cta-platforms svg { width: 34px; height: 34px; margin-top: 6px; }
 .site.site-immersive .cta-platforms p { color: var(--ink-2); font-size: var(--step--1); }
-.site.site-immersive .cta-platforms .button { margin-top: 14px; padding-inline: 16px; white-space: nowrap; }
+.site.site-immersive .cta-platforms .button { min-width: 0; margin-top: 14px; padding-inline: 16px; text-align: center; }
 .site.site-immersive .cta-soon { margin-top: 14px; color: var(--ink-3); }
 
 @media (max-width: 960px) {
