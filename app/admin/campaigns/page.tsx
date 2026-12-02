@@ -2,7 +2,21 @@ import { AdminActionForm } from "@/components/admin-action-form";
 import { AdminPromotionUsage } from "@/components/admin-promotion-usage";
 import { AdminHeading } from "@/components/admin-heading";
 import { adminData, AdminTable, adminDate } from "@/components/admin-data";
+const campaignStatus: Record<string, string> = {
+  active: "Active",
+  revoked: "Révoquée",
+  failed: "Échec",
+  provisioning: "Création en cours",
+  revoking: "Révocation en cours",
+};
+const mailStatus = {
+  accepted: "Email accepté pour envoi",
+  retrying: "Nouvelle tentative prévue",
+  queued: "Email en attente",
+  unconfirmed: "Envoi à vérifier",
+};
 type Campaign = {
+  email_status?: keyof typeof mailStatus | null;
   id: string;
   kind: string;
   code_hint: string;
@@ -28,18 +42,20 @@ export default async function Page() {
       <section className="admin-actions-section admin-actions-grid">
         <AdminActionForm
           endpoint="/api/pressay/admin/campaigns"
-          title="Offrir Pressay Pro"
-          description="Quotas Cloud Pro habituels, sous réserve de disponibilité du service. Le code expire après 30 jours par défaut."
+          title="Inviter à tester Pro"
+          description="Choisis comment remettre l’invitation. Le destinataire a 30 jours pour l’activer par défaut. Sa période Pro commence à l’activation."
           submitLabel="Créer l’invitation"
           fields={[
             { name: "kind", label: "", type: "hidden", value: "access_grant" },
             {
               name: "delivery",
-              label: "Format",
+              label: "Remise de l’invitation",
+              value: "link",
               type: "select",
               options: [
-                { label: "Code", value: "code" },
-                { label: "Lien", value: "link" },
+                { label: "Copier le lien", value: "link" },
+                { label: "Envoyer par email", value: "email" },
+                { label: "Copier un code", value: "code" },
               ],
             },
             {
@@ -61,7 +77,7 @@ export default async function Page() {
             },
             {
               name: "expiresAt",
-              label: "Expiration du code (facultatif)",
+              label: "Date limite d’activation (facultatif)",
               type: "datetime-local",
             },
             { name: "reason", label: "Motif", required: true },
@@ -116,9 +132,10 @@ export default async function Page() {
             "Expiration",
             "Action",
           ]}
+          rowKeys={data.campaigns.map((item) => item.id)}
           rows={data.campaigns.map((c) => [
             c.id.slice(0, 8),
-            c.kind,
+            c.kind === "access_grant" ? "Invitation Pro" : "Promotion Stripe",
             c.duration_days
               ? `${c.duration_days} jours`
               : c.discount_percent
@@ -129,12 +146,16 @@ export default async function Page() {
             ) : (
               `${c.redemptions}/${c.max_redemptions}`
             ),
-            c.status,
+            <div key={c.id}>
+              {campaignStatus[c.status] ?? c.status}
+              {c.email_status && <small>{mailStatus[c.email_status]}</small>}
+            </div>,
             adminDate(c.expires_at),
             c.status !== "revoked" ? (
               <AdminActionForm
                 key={c.id}
                 endpoint={`/api/pressay/admin/campaigns/${c.id}/revoke`}
+                compact
                 title="Révoquer le code"
                 submitLabel="Révoquer"
                 fields={[{ name: "reason", label: "Motif", required: true }]}

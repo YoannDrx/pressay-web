@@ -110,7 +110,10 @@ test("an expired session redirects to sign-in and preserves its destination", as
     "UPDATE auth_sessions SET \"expiresAt\"=now()-interval '1 minute' WHERE token=$1",
     [token],
   );
-  await page.reload();
+  // A concurrent session refresh can start the expected redirect during reload.
+  await page.reload({ waitUntil: "commit" }).catch((error: unknown) => {
+    if (!(error instanceof Error) || !error.message.includes("net::ERR_ABORTED")) throw error;
+  });
   await expect(page).toHaveURL(/\/sign-in\?/);
   expect(new URL(page.url()).searchParams.get("redirect_url")).toBe(
     "/account/devices",
@@ -184,6 +187,54 @@ test("admin routes render real contract fixtures and remain within the mobile vi
   }
 });
 /** Signed admin step-up cookie for the current session, as /api/account/step-up sets it. */
+test("campaign drawer keeps focus and offers both invitation channels", async ({ page }) => {
+  await page.goto("/admin/campaigns");
+  const open = page.getByRole("button", { name: "Inviter à tester Pro", exact: true });
+  await open.click();
+  const panel = page.getByRole("dialog", { name: "Inviter à tester Pro" });
+  await expect(panel.getByLabel("Remise de l’invitation")).toHaveValue("link");
+  await panel.getByLabel("Remise de l’invitation").selectOption("email");
+  await expect(panel.getByLabel("Email du destinataire")).toHaveAttribute("required", "");
+  await panel.getByLabel("Email du destinataire").fill("invitation@example.test");
+  await panel.getByLabel("Motif").fill("Essai de traduction");
+  await page.screenshot({path:test.info().outputPath("invitation-drawer.png")});
+  let submissions = 0;
+  await page.route("**/api/pressay/admin/campaigns", async route => {
+    expect(route.request().postDataJSON()).toMatchObject({delivery:"email", restrictedEmail:"invitation@example.test"});
+    submissions++;
+    await route.fulfill({ json: { delivery: "email", id: "fixture" } });
+  });
+  await panel.getByRole("button", { name: "Créer l’invitation" }).click();
+  await expect(panel.getByRole("status")).toContainText("envoi par email");
+  await expect(panel.getByRole("button", { name: "Créer l’invitation" })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(open).toBeFocused();
+  expect(submissions).toBe(1);
+});
+
+test("redeeming an invitation offers the translation guide and an installation path", async ({page,context}) => {
+  await context.addCookies([{ name:"pressay_locale", value:"fr",url:"http://127.0.0.1:31972" }]);
+  await page.goto("/access/1234567890ABCDEF");
+  await page.route("**/api/pressay/access/claim", route => route.fulfill({json:{grantId:"fixture"}}));
+  await page.getByRole("button",{name:"Activer", exact:true}).click();
+  await expect(page.getByRole("link",{name:"Essayer ma première traduction"})).toHaveAttribute("href","pressay://guide/translate");
+  await expect(page.getByRole("link",{name:"Installer ou mettre à jour Pressay"})).toHaveAttribute("href","/fr/download");
+  await page.getByRole("link",{name:"Passer pour le moment"}).click();
+  await expect(page).toHaveURL(/\/account$/);
+});
+
+test("release email preference persists and can be reversed", async ({ page, context }) => {
+  await context.addCookies([{ name: "pressay_locale", value: "fr", url: "http://127.0.0.1:31972" }]);
+  await page.goto("/account/security");
+  const subscribe = page.getByRole("button", { name: "Recevoir les mises à jour" });
+  await subscribe.click();
+  const unsubscribe = page.getByRole("button", { name: "Me désabonner" });
+  await expect(unsubscribe).toBeVisible();
+  await page.reload();
+  await unsubscribe.click();
+  await expect(subscribe).toBeVisible();
+});
+
 async function grantStepUp(context: import("@playwright/test").BrowserContext) {
   const cookie = (await context.cookies()).find(
     (item) => item.name === "pressay_auth.session_token",
@@ -396,7 +447,7 @@ test("every administrator needs an Authenticator app before the administration o
     ).toBeVisible({ timeout: 30_000 });
     await expect(
       page.getByRole("link", { name: "Configurer l’Authenticator" }),
-    ).toHaveAttribute("href", "/account/security");
+    ).toHaveAttribute("href", "/account/security?fromAdmin=%2Fadmin#authenticator");
     await expect(page.locator(".admin-sidebar")).toHaveCount(0);
     await capture(page, "admin-two-factor-gate");
     // Once the web account has an Authenticator app, the site sends the proof.
@@ -444,6 +495,7 @@ test("owners manage members and roles; support and read-only see their role with
     await expect(helper).toContainText("Support");
     await expect(helper).toContainText("Inconnu");
 
+    await page.getByRole("button", { name: "Ajouter un membre", exact: true }).click();
     const add = page.getByRole("form", { name: "Ajouter un membre" });
     await add.getByLabel("Adresse e-mail vérifiée").fill("analyst@example.test");
     await add.getByLabel("Rôle").selectOption("readonly");
@@ -453,15 +505,20 @@ test("owners manage members and roles; support and read-only see their role with
     await expect(add.getByRole("status")).toHaveText("Action effectuée et auditée.", {
       timeout: 30_000,
     });
+    await page.getByRole("button", {name: "Fermer", exact: true}).click();
+    await helper.getByRole("button", { name: "Changer le rôle", exact: true }).click();
     const change = helper.getByRole("form", { name: "Changer le rôle" });
     await change.getByLabel("Nouveau rôle").selectOption("owner");
     await change.getByLabel("Motif").fill("Associée");
     await change.getByRole("button", { name: "Changer" }).click();
     await expect(change.getByRole("status")).toHaveText("Action effectuée et auditée.");
+    await page.getByRole("button", {name: "Fermer", exact: true}).click();
+    await helper.getByRole("button", { name: "Retirer", exact: true }).click();
     const remove = helper.getByRole("form", { name: "Retirer" });
     await remove.getByLabel("Motif").fill("Départ");
     await remove.getByRole("button", { name: "Retirer" }).click();
     await expect(remove.getByRole("status")).toHaveText("Action effectuée et auditée.");
+    await page.getByRole("button", {name: "Fermer", exact: true}).click();
     const calls = await supportCalls(request);
     expect(calls.map((call) => call.path)).toEqual([
       "admin/members",
@@ -1074,22 +1131,28 @@ test("support offers and extends Pro and restores a device from the record, with
   await grantStepUp(context);
   page.on("dialog", (dialog) => void dialog.accept());
   await page.goto(`/admin/users/${CUSTOMER}`);
+  await page.getByRole("button", { name: "Offrir Pro", exact: true }).click();
   const offer = page.getByRole("form", { name: "Offrir Pro" });
   await offer.getByLabel("Durée (1–365 jours)").fill("45");
   await offer.getByLabel("Motif").fill("Partenaire presse");
   await offer.getByRole("button", { name: "Offrir Pro" }).click();
   await expect(offer.getByRole("status")).toHaveText("Action effectuée et auditée.");
+    await page.getByRole("button", {name: "Fermer", exact: true}).click();
 
+  await page.getByRole("button", { name: "Prolonger", exact: true }).click();
   const extend = page.getByRole("form", { name: "Prolonger" });
   await extend.getByLabel("Jours (1–365)").fill("10");
   await extend.getByLabel("Motif").fill("Geste commercial");
   await extend.getByRole("button", { name: "Prolonger" }).click();
   await expect(extend.getByRole("status")).toHaveText("Action effectuée et auditée.");
+    await page.getByRole("button", {name: "Fermer", exact: true}).click();
 
+  await page.getByRole("button", { name: "Réactiver", exact: true }).click();
   const restore = page.getByRole("form", { name: "Réactiver" });
   await restore.getByLabel("Motif").fill("Ordinateur retrouvé");
   await restore.getByRole("button", { name: "Réactiver" }).click();
   await expect(restore.getByRole("status")).toHaveText("Action effectuée et auditée.");
+    await page.getByRole("button", {name: "Fermer", exact: true}).click();
   await expect(page.getByText("Beta tester")).toBeVisible();
   await expect(page.getByText(/jours 30 · fin/)).toBeVisible();
 
@@ -1166,10 +1229,12 @@ test("sign out everywhere ends the customer's web sessions and app tokens, after
 
   page.on("dialog", (dialog) => void dialog.accept());
   await page.goto(`/admin/users/${CUSTOMER}`);
+  await page.getByRole("button", { name: "Déconnecter partout", exact: true }).click();
   const form = page.getByRole("form", { name: "Déconnecter partout" });
   await form.getByLabel("Motif").fill("Ordinateur volé");
   await form.getByRole("button", { name: "Déconnecter" }).click();
   await expect(form.getByRole("status")).toHaveText("Action effectuée et auditée.");
+    await page.getByRole("button", {name: "Fermer", exact: true}).click();
 
   const remaining = await pool.query<{ table: string; count: number }>(
     `SELECT 'sessions' AS table,count(*)::int FROM auth_sessions WHERE "userId"=$1
@@ -1272,10 +1337,12 @@ test("billing tabs show disputes and failed webhooks, replay a Stripe event and 
   await alerts.getByRole("link", { name: "2 webhooks en échec" }).click();
   await expect(page).toHaveURL(/\/admin\/billing\?tab=webhooks/);
   await expect(page.getByText("Relance par Apple")).toBeVisible();
+  await page.getByRole("button", { name: "Rejouer", exact: true }).click();
   const replay = page.getByRole("form", { name: "Rejouer" });
   await replay.getByLabel("Motif").fill("Stripe en panne hier");
   await replay.getByRole("button", { name: "Rejouer" }).click();
   await expect(replay.getByRole("status")).toHaveText("Action effectuée et auditée.");
+    await page.getByRole("button", {name: "Fermer", exact: true}).click();
   await capture(page, "admin-billing-webhooks");
   await page.getByRole("link", { name: "Litiges" }).click();
   await page.getByRole("link", { name: "Seulement les litiges ouverts" }).click();

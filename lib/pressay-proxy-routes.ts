@@ -16,6 +16,7 @@ const relayedRoutes: ReadonlyArray<{
   pattern: RegExp;
 }> = [
   // Account area
+  { methods: ["POST", "DELETE"], pattern: /^accounts\/release-emails$/ },
   { methods: ["POST"], pattern: /^access\/claim$/ },
   { methods: ["DELETE"], pattern: new RegExp(`^devices/${ID}$`) },
   { methods: ["POST"], pattern: new RegExp(`^devices/${ID}/restore$`) },

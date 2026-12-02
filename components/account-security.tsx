@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import { authClient } from "@/lib/auth-client";
 import {
@@ -18,9 +19,11 @@ type BrowserSession = {
 
 export function AccountSecurity({
   initialSessions,
+  fromAdmin,
   locale = "fr",
 }: {
   initialSessions: BrowserSession[];
+  fromAdmin?: string;
   locale?: "fr" | "en";
 }) {
   const tr = (fr: string, en: string) => (locale === "fr" ? fr : en);
@@ -298,7 +301,7 @@ export function AccountSecurity({
         {notice("passkeys")}
       </section>
 
-      <section className="security-setting-card" aria-labelledby="totp-title">
+      <section id="authenticator" className="security-setting-card" aria-labelledby="totp-title">
         <span className="mono-label">TOTP / ADMIN STEP-UP</span>
         <h2 id="totp-title">
           {tr("Application Authenticator", "Authenticator app")}
@@ -439,6 +442,7 @@ export function AccountSecurity({
           </form>
         ) : null}
         {notice("totp")}
+        {twoFactorEnabled && fromAdmin && <Link className="button" href={fromAdmin}>{tr("Revenir à l’administration", "Return to administration")}</Link>}
         {backupCodes.length ? (
           <BackupCodes codes={backupCodes} locale={locale} />
         ) : null}

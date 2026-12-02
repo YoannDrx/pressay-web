@@ -24,9 +24,10 @@ Les modifications n'ouvrent ni les ventes ni le programme de parrainage.
 - Toutes les mutations sensibles exigent une preuve de second facteur récente,
   transmise dans le JWT signé et vérifiée côté Cloud. Les erreurs de service ne
   sont plus interprétées comme une absence de rôle administrateur.
-- Les invitations sont partageables sans envoi d'email. Un secret n'est affiché
-  qu'à la création ; la révocation du code et le retrait d'un accès accordé sont
-  deux actions distinctes. L'utilisation des promotions est consultable dans Stripe
+- Le volet d’invitation permet de copier le lien ou de demander un envoi par
+  Pressay à une adresse précise. Le lien et le code à copier sont affichés à la
+  création. La révocation du code et le retrait d’un accès accordé sont deux
+  actions distinctes. L'utilisation des promotions est consultable dans Stripe
   depuis la liste des campagnes, avec date de contrôle et sans révéler le code.
 - Fiche client (31 octobre 2026) : la recherche reconnaît e-mail, identifiant de
   compte, d'appareil ou d'identité, `cus_…`, `sub_…` et transaction Apple
@@ -105,3 +106,12 @@ Désactiver d'abord parrainage et ventes. Revenir au site précédent si nécess
 en conservant les tables, consommations et récompenses Cloud pour réconciliation.
 Ne pas restaurer une base ancienne après l'attribution de droits ou crédits.
 Les clés Better Auth restent inchangées pour conserver les sessions existantes.
+
+## Environnement constaté le 2 décembre 2026
+
+Vercel rattache `staging.press-say.app` au même déploiement de production que
+`press-say.app`. La découverte OAuth sur ce domaine annonce l’émetteur
+`https://press-say.app`. Pour valider le paiement de test et l’invitation par
+email, utiliser une préversion web distincte, reliée à l’identité, à la base
+et au Cloud de recette. Le scénario Playwright « remote staging exposes Better
+Auth and protects account step-up » vérifie la correspondance de l’émetteur.

@@ -5,8 +5,7 @@ export async function adminData<T>(
   try {
     const response = await pressayAPI(path);
     const parsed = (await response.json().catch(() => null)) as
-      | (T & { error?: { code?: string } | string })
-      | null;
+      (T & { error?: { code?: string } | string }) | null;
     const data = response.ok ? parsed : null;
     const code =
       typeof parsed?.error === "object" ? parsed.error.code : undefined;
@@ -37,25 +36,34 @@ export async function adminData<T>(
 export function AdminTable({
   headers,
   rows,
+  rowKeys,
 }: {
   headers: string[];
   rows: React.ReactNode[][];
+  rowKeys?: string[];
 }) {
   return (
     <div className="admin-table-wrap">
-      <table className="admin-table">
+      <table className="admin-table" tabIndex={-1}>
         <thead>
           <tr>
             {headers.map((h) => (
-              <th key={h}>{h}</th>
+              <th key={h} scope="col">
+                {h}
+              </th>
             ))}
           </tr>
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={i}>
+            <tr key={rowKeys?.[i] ?? i}>
               {row.map((cell, j) => (
-                <td key={j}>{cell}</td>
+                <td key={j}>
+                  <span className="admin-cell-label" aria-hidden="true">
+                    {headers[j]}
+                  </span>
+                  <div className="admin-cell-value">{cell}</div>
+                </td>
               ))}
             </tr>
           ))}

@@ -36,7 +36,8 @@ export default async function Page() {
         <>
           <AdminTable
             headers={t.page.headers}
-            rows={data.members.map((member) => {
+            rowKeys={data.members.map((item) => item.accountId)}
+          rows={data.members.map((member) => {
               const factor = factors.get(member.authUserId);
               return [
                 <span key="member">

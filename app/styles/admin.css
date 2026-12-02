@@ -62,14 +62,6 @@
 .admin-gate h1 { margin:18px 0; font-size:54px; letter-spacing:-.055em; }
 .admin-gate p { margin-bottom:28px; color:#898592; line-height:1.65; }
 .admin-gate code { color:#9ca5ff; }
-@media (max-width:1000px) {
-  .admin-shell { grid-template-columns:82px minmax(0,1fr); }
-  .admin-sidebar { padding-inline:10px; }
-  .admin-sidebar nav a,.admin-privacy strong { font-size:0; }
-  .admin-sidebar nav a:before { content:attr(href); font-size:8px; }
-  .admin-privacy { padding:10px 5px; text-align:center; }
-  .admin-kpis { grid-template-columns:repeat(2,1fr); }
-}
 .admin-action-compact { min-width:180px; padding:0; gap:8px; border:0; background:none; }
 .admin-action-compact .admin-form-grid { grid-template-columns:1fr; gap:6px; }
 .admin-action-compact input,.admin-action-compact select { min-height:32px; }
@@ -137,3 +129,74 @@
 .admin-churn-last { margin:8px 0 14px; color:#c8c4d1!important; font-size:13px!important; }
 .admin-churn-last strong { color:#fff; font-size:18px; }
 .admin-advanced .admin-grid-two>div { min-width:0; }
+
+/* Surfaces and accents shared with the desktop settings window. */
+.admin-shell {
+  --surface: #14171b;
+  --raised: #1c2025;
+  --stroke: #2a2f35;
+  --accent: #64c7ff;
+  --secondary: #a8aeb6;
+  color-scheme: dark;
+  color: #f4f5f2;
+  background: #0c0e11;
+  grid-template-columns: minmax(225px, 16rem) minmax(0, 1fr);
+}
+.admin-sidebar { gap: 12px; background: var(--surface); border-color: var(--stroke); }
+.admin-sidebar nav { margin-top: 12px; }
+.admin-sidebar nav a { color: #bdc5cc; font-size: 14px; line-height: 1.4; }
+.admin-sidebar nav a[aria-current="page"] { color: var(--accent); background: #20313e; box-shadow: inset 3px 0 var(--accent); }
+.admin-sidebar .admin-role { color: var(--secondary); margin-top: 0; }
+.admin-privacy { margin-top: auto; font-size: 11px; }
+.admin-privacy strong { color: var(--secondary); font-size: 11px; }
+.admin-main { padding: clamp(24px, 4vw, 64px); overflow-wrap: anywhere; }
+.admin-heading { flex-wrap: wrap; align-items: start; gap: 12px 32px; }
+.admin-heading h1 { font-size: clamp(32px, 3.8vw, 56px); line-height: 1.08; letter-spacing: -.045em; }
+.admin-heading .mono-label { color: var(--accent); }
+.admin-heading > p { align-self: end; color: var(--secondary); max-width: 48ch; font-size: 14px; }
+.admin-kpis { grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); }
+.admin-panel,.admin-kpis article,.admin-table-wrap { background: var(--surface); border-color: var(--stroke); }
+.admin-kpis article { min-width: 0; min-height: 128px; }
+.admin-kpis :is(span,small),.admin-definitions,.admin-table td small { color: var(--secondary); }
+.admin-kpis small,.admin-table td small { font-size: 12px; }
+.admin-filters { flex-wrap: wrap; align-items: end; }
+.admin-shell :is(input:not([type="checkbox"]),select,textarea) { box-sizing: border-box; max-width: 100%; min-width: 0; min-height: 40px; padding: 8px 11px; font: inherit; color: #f4f5f2; background-color: var(--raised); border: 1px solid #48525d; border-radius: 8px; }
+.admin-shell select { appearance: none; padding-right: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23a8aeb6' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 16px; background-position: right 9px center; }
+.admin-shell :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.admin-table { min-width: 0; font-size: 13px; }
+.admin-table th { background: var(--raised); color: #c1c9d1; font-weight: 600; line-height: 1.4; font-family: inherit; font-size: 12px; letter-spacing: .015em; text-transform: none; }
+.admin-table :is(td,th) { padding: 13px clamp(8px,1vw,16px); }
+.admin-table td { color: #d3dae0; overflow-wrap: anywhere; }
+.admin-table td code { font-size: 12px; color: #a4dfff; }
+.admin-actions-section.admin-actions-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.admin-action-trigger,.admin-drawer header button { font: inherit; color: #d9eefa; border: 1px solid #385267; background: #1b2b37; border-radius: 9px; padding: 9px 14px; cursor: pointer; }
+.admin-action-trigger:hover,.admin-drawer header button:hover { background: #273e50; }
+.admin-drawer { position: fixed; inset: 0 0 0 auto; margin: 0; inline-size: min(460px,100%); max-inline-size: 100%; height: 100dvh; max-height: 100dvh; overflow-y: auto; padding: 28px; color: #f4f5f2; background: var(--surface); border: 0; border-left: 1px solid var(--stroke); box-shadow: -16px 0 64px #0005; }
+.admin-drawer::backdrop { background: #06080980; }
+.admin-drawer header { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+.admin-drawer header h2 { margin: 3px 0; font-size: 24px; }
+.admin-drawer header button { padding: 3px 10px; font-size: 24px; }
+.admin-drawer > p { font-size: 14px; line-height: 1.55; color: var(--secondary); }
+.admin-drawer .admin-action { border: 0; padding: 18px 0 0; background: transparent; gap: 20px; }
+.admin-drawer .admin-form-grid { grid-template-columns: minmax(0,1fr); gap: 16px; }
+.admin-form-grid label,.admin-step-up label,.admin-period label { color: #c4cbd2; font-size: 13px; }
+.admin-drawer .button { background: #9bdcff; color: #0e2230; }
+.admin-drawer output { font-size: 13px; }
+@media (max-width: 1000px) {
+  .admin-shell { display: block; }
+  .admin-main { padding: 28px 18px; }
+  .admin-sidebar nav a { flex-shrink: 0; }
+}
+.admin-cell-label { display: none; }
+@media (max-width: 720px) {
+  .admin-grid-two { grid-template-columns: minmax(0,1fr); }
+  .admin-table-wrap { overflow: visible; }
+  .admin-table, .admin-table tbody { display: block; }
+  .admin-table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .admin-table tbody tr { display: grid; padding: 12px 16px; border-bottom: 1px solid var(--stroke); }
+  .admin-table tbody tr:last-child { border-bottom: 0; }
+  .admin-table td { display: grid; grid-template-columns: minmax(85px,34%) minmax(0,1fr); align-items: baseline; gap: 12px; border: 0; padding: 7px 0; }
+  .admin-table .admin-cell-label { display: block; color: var(--secondary); font-size: 12px; }
+  .admin-table td > * { min-width: 0; }
+  .admin-drawer { padding: 20px; }
+}

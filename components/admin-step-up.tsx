@@ -7,8 +7,12 @@ import { STEP_UP_REQUIRED_EVENT } from "@/lib/step-up-event";
 
 export function AdminStepUp({
   initialExpiresAt = 0,
+  inline = false,
+  onVerified,
 }: {
   initialExpiresAt?: number;
+  inline?: boolean;
+  onVerified?: () => void;
 }) {
   const router = useRouter();
   const [verifiedUntil, setVerifiedUntil] = useState(0);
@@ -29,9 +33,13 @@ export function AdminStepUp({
       panel.scrollIntoView({ block: "center", behavior: "smooth" });
       codeRef.current?.focus({ preventScroll: true });
     }
+    if (inline) {
+      open();
+      return;
+    }
     window.addEventListener(STEP_UP_REQUIRED_EVENT, open);
     return () => window.removeEventListener(STEP_UP_REQUIRED_EVENT, open);
-  }, []);
+  }, [inline]);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -50,6 +58,7 @@ export function AdminStepUp({
       if (response.ok) {
         setNow(Date.now());
         setVerifiedUntil(Date.now() + 10 * 60 * 1000);
+        onVerified?.();
         router.refresh();
       }
       setMessage(
@@ -81,11 +90,17 @@ export function AdminStepUp({
             : "Valider les actions sensibles"}
         </summary>
         <p>
-          Authenticator reste configuré. Cette validation autorise uniquement
-          les actions administratives pendant 10 minutes.
+          Saisis le code à six chiffres associé à Pressay dans Authenticator ou
+          choisis un code de secours. La validation dure dix minutes.
         </p>
         <form className="admin-step-up" action={verify}>
-          <Link href="/account/security">Configurer la sécurité</Link>
+          <Link
+            href="/account/security"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Première configuration ? Afficher le QR code dans Sécurité ↗
+          </Link>
           <label>
             Méthode
             <select name="method">
