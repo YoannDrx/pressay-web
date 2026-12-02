@@ -4,6 +4,7 @@ import { SignJWT } from "jose";
 import { auth } from "@/lib/auth";
 import { bootstrapWebAccount } from "@/lib/account-bootstrap";
 import { identityProvider } from "@/lib/auth-env";
+import { stagingCheckoutEnabled } from "@/lib/commercial-deployment";
 import { publicReleaseCapabilities } from "@/lib/public-release-capabilities";
 import { getWebIdentity, type WebIdentity } from "@/lib/server-identity";
 
@@ -15,7 +16,7 @@ export function commercialIsConfigured(): boolean {
 
 export function commercialCheckoutIsEnabled(): boolean {
   return (
-    commercialIsConfigured() && publicReleaseCapabilities().commercialOfferReady
+    commercialIsConfigured() && (publicReleaseCapabilities().commercialOfferReady || stagingCheckoutEnabled())
   );
 }
 

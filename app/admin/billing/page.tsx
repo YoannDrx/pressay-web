@@ -86,6 +86,7 @@ export default async function Page({
             "Compte",
             "Action",
           ]}
+          rowKeys={(data as AdminProviderEvents).events.map((item) => item.provider + "/" + item.provider_event_id)}
           rows={(data as AdminProviderEvents).events.map((e) => [
             adminDate(e.received_at),
             e.provider === "stripe" ? "Stripe" : "Apple",

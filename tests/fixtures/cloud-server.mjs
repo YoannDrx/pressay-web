@@ -122,7 +122,11 @@ const bodies = {
     nextCursor: null,
     searchKind: "stripe_customer",
   },
-  "admin/campaigns": { campaigns: [] },
+
+  "admin/campaigns": { emailDeliveryAvailable: true, campaigns: [
+    {id:"00000000-0000-4000-8000-0000000000c1", kind:"access_grant", duration_days:30, max_redemptions:1, redemptions:0, status:"active", email_status:"queued", expires_at:"2026-12-31T12:00:00Z"},
+    {id:"00000001-0000-4000-8000-0000000000c2", kind:"access_grant", duration_days:90, max_redemptions:10, redemptions:3, status:"revoked", expires_at:"2026-11-15T12:00:00Z"},
+  ] },
   "admin/referrals": { referrals: [] },
   "admin/billing/events": {
     events: [
@@ -412,6 +416,7 @@ function adminUserDetail(subject) {
     ],
   };
 }
+const releaseSubscribers = new Set();
 http
   .createServer((req, res) => {
     const requestURL = new URL(req.url, "http://localhost");
@@ -719,6 +724,13 @@ http
           requestId: "fixture-apple-subscription",
         }),
       );
+      return;
+    }
+    if (path === "accounts/release-emails") {
+      const account = decodedClaims(req.headers.authorization)?.sub;
+      if (req.method === "POST") releaseSubscribers.add(account);
+      if (req.method === "DELETE") releaseSubscribers.delete(account);
+      res.end(JSON.stringify({ subscribed: releaseSubscribers.has(account) }));
       return;
     }
     const value = bodies[path];

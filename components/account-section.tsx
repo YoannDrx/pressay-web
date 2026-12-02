@@ -1,3 +1,5 @@
+import { stagingCheckoutEnabled } from "@/lib/commercial-deployment";
+import { CheckoutControls } from "./checkout-controls";
 import Link from "next/link";
 import { accountLocale } from "@/lib/account-locale";
 import {
@@ -21,8 +23,10 @@ import { AccountSecurity } from "./account-security";
 import { ReferralAttributor } from "./account-actions";
 export async function AccountSection({
   section = "overview",
+  fromAdmin,
 }: {
   section?: string;
+  fromAdmin?: string;
 }) {
   const locale = await accountLocale();
   const fr = locale === "fr";
@@ -32,11 +36,43 @@ export async function AccountSection({
           new Date(v),
         )
       : "—";
-  if (section === "security")
+  if (section === "security") {
+    const preference = await accountResource<{ subscribed: boolean }>(
+      "accounts/release-emails",
+    );
     return (
       <>
         <h1>{fr ? "Sécurité du compte" : "Account security"}</h1>
-        <AccountSecurity initialSessions={[]} locale={locale} />
+        <AccountSecurity
+          fromAdmin={fromAdmin}
+          initialSessions={[]}
+          locale={locale}
+        />
+        {preference.data && (
+          <section className="account-card">
+            <h2>{fr ? "Emails de mise à jour" : "Release emails"}</h2>
+            <p>
+              {fr
+                ? "Recevoir les notes de version quand une nouvelle version stable de Pressay est disponible."
+                : "Receive the release notes when a new stable version of Pressay is available."}
+            </p>
+            <AccountMutation
+              endpoint="/api/pressay/accounts/release-emails"
+              locale={locale}
+              method={preference.data.subscribed ? "DELETE" : "POST"}
+              payload={{ locale }}
+              label={
+                preference.data.subscribed
+                  ? fr
+                    ? "Me désabonner"
+                    : "Unsubscribe"
+                  : fr
+                    ? "Recevoir les mises à jour"
+                    : "Subscribe to release emails"
+              }
+            />
+          </section>
+        )}
         <section className="account-privacy">
           <h2>{fr ? "Confidentialité" : "Privacy"}</h2>
           <p>
@@ -52,6 +88,7 @@ export async function AccountSection({
         </section>
       </>
     );
+  }
   if (section === "devices") {
     const r = await accountResource<Devices>("devices?include=revoked");
     const full = r.data ? r.data.devices.length >= r.data.limit : false;
@@ -78,8 +115,7 @@ export async function AccountSection({
                     <strong>{d.displayName}</strong>
                     <small>
                       {deviceLabel(d.platform, d.appVariant, fr)} ·{" "}
-                      {d.appVersion} ·{" "}
-                      {fr ? "Dernier contact" : "Last contact"}{" "}
+                      {d.appVersion} · {fr ? "Dernier contact" : "Last contact"}{" "}
                       {date(d.lastSeenAt)}
                     </small>
                   </div>
@@ -227,7 +263,7 @@ export async function AccountSection({
         <article className="account-card">
           <h2>
             {me.data
-              ? `Pressay ${me.data.entitlement.tier === "pro" ? "Pro" : "Free"}`
+              ? `Pressay ${me.data.entitlement.tier === "pro" ? "Pro" : fr ? "Gratuit" : "Free"}`
               : fr
                 ? "Ton offre"
                 : "Your plan"}
@@ -248,6 +284,13 @@ export async function AccountSection({
           ) : (
             <ResourceError resource={me} locale={locale} />
           )}
+          {section === "billing" && me.data?.entitlement.tier === "free" && stagingCheckoutEnabled() && (
+            <section>
+              <h3>{fr ? "Paiement de test Stripe" : "Stripe test payment"}</h3>
+              <p>{fr ? "Utilise une carte de test Stripe. Aucun montant ne sera débité." : "Use a Stripe test card. No money will be charged."}</p>
+              <CheckoutControls locale={locale} />
+            </section>
+          )}
           {billing.data ? (
             <>
               {paymentNeedsAction(billing.data.status) ? (
@@ -265,9 +308,7 @@ export async function AccountSection({
                     <AccountMutation
                       endpoint="/api/portal"
                       locale={locale}
-                      label={
-                        fr ? "Régulariser le paiement" : "Fix my payment"
-                      }
+                      label={fr ? "Régulariser le paiement" : "Fix my payment"}
                     />
                   ) : (
                     <a
@@ -431,7 +472,9 @@ function statusLabel(status: string | null, fr: boolean) {
       {
         active: fr ? "Actif" : "Active",
         past_due: fr ? "Paiement à régulariser" : "Payment overdue",
-        grace: fr ? "Paiement à régulariser chez Apple" : "Payment issue with Apple",
+        grace: fr
+          ? "Paiement à régulariser chez Apple"
+          : "Payment issue with Apple",
         canceled: fr ? "Résilié" : "Cancelled",
         expired: fr ? "Expiré" : "Expired",
         refunded: fr ? "Remboursé" : "Refunded",

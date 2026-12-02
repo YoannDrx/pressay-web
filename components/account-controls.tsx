@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 export function AccountMutation({
@@ -8,8 +9,10 @@ export function AccountMutation({
   confirm,
   locale = "fr",
   conflictMessage,
+  payload,
 }: {
   endpoint: string;
+  payload?: Record<string, string>;
   method?: "POST" | "DELETE";
   label: string;
   confirm?: string;
@@ -28,7 +31,7 @@ export function AccountMutation({
       const r = await fetch(endpoint, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: method === "POST" ? "{}" : undefined,
+        body: method === "POST" ? JSON.stringify(payload ?? {}) : undefined,
       });
       const result = await r.json().catch(() => null);
       if (!r.ok) {
@@ -90,6 +93,7 @@ export function AccessCodeForm({
   locale: "fr" | "en";
   presetSecret?: string;
 }) {
+  const [activated, setActivated] = useState(false);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const router = useRouter();
@@ -124,7 +128,10 @@ export function AccessCodeForm({
               ? "Code indisponible, expiré ou réservé à une autre adresse."
               : "Code unavailable, expired or reserved for another email.",
       );
-      if (r.ok) router.refresh();
+      if (r.ok) {
+        setActivated(true);
+        router.refresh();
+      }
     } catch {
       setMessage(
         fr
@@ -135,6 +142,36 @@ export function AccessCodeForm({
       setPending(false);
     }
   }
+  if (activated)
+    return (
+      <section className="account-card">
+        <h2>{fr ? "Ton accès Pro est activé" : "Your Pro access is active"}</h2>
+        <p>
+          {fr
+            ? "Connecte-toi au même compte dans Pressay, puis essaie de dicter en français pour écrire en anglais."
+            : "Sign in to the same account in Pressay, then try dictating in French to write in English."}
+        </p>
+        <p>
+          <a className="button" href="pressay://guide/translate">
+            {fr ? "Essayer ma première traduction" : "Try my first translation"}
+          </a>
+        </p>
+        <p>
+          <Link href={`/${locale}/download`}>
+            {fr
+              ? "Installer ou mettre à jour Pressay"
+              : "Install or update Pressay"}
+          </Link>
+        </p>
+        <details>
+          <summary>{fr ? "Le guide ne s’ouvre pas ?" : "Guide didn’t open?"}</summary>
+          <p>{fr ? "Dans Pressay, installe Whisper Small depuis Modèles. Dans les réglages, choisis le mode Traduire, l’anglais comme langue cible et ton raccourci. Place le curseur dans une note et dicte « Je serai là demain matin »." : "In Pressay, install Whisper Small under Models. In settings, select Translate, choose English as the target language and set your shortcut. Place the cursor in a note and dictate “Je serai là demain matin”."}</p>
+        </details>
+        <Link href="/account">
+          {fr ? "Passer pour le moment" : "Skip for now"}
+        </Link>
+      </section>
+    );
   return (
     <form className="account-claim" action={submit}>
       <label>
@@ -206,8 +243,9 @@ export function AccountExport({ locale }: { locale: "fr" | "en" }) {
         return;
       }
       const name =
-        /filename="([^"]+)"/.exec(r.headers.get("Content-Disposition") ?? "")?.[1] ??
-        "pressay-export.json";
+        /filename="([^"]+)"/.exec(
+          r.headers.get("Content-Disposition") ?? "",
+        )?.[1] ?? "pressay-export.json";
       const url = URL.createObjectURL(await r.blob());
       const link = document.createElement("a");
       link.href = url;
@@ -219,7 +257,9 @@ export function AccountExport({ locale }: { locale: "fr" | "en" }) {
       setMessage(fr ? "Export téléchargé." : "Export downloaded.");
     } catch {
       setMessage(
-        fr ? "Export indisponible. Réessaie." : "Export unavailable. Please retry.",
+        fr
+          ? "Export indisponible. Réessaie."
+          : "Export unavailable. Please retry.",
       );
     } finally {
       setPending(false);
@@ -233,7 +273,11 @@ export function AccountExport({ locale }: { locale: "fr" | "en" }) {
           ? "Télécharge au format JSON les données que Pressay Cloud conserve sur ton compte : offre, appareils, abonnements, paiements, consentements et usage Cloud. Les dictées restent sur ton ordinateur et n’en font pas partie."
           : "Download, as JSON, the data Pressay Cloud keeps about your account: plan, devices, subscriptions, payments, consents and Cloud usage. Dictations stay on your computer and are not included."}
       </p>
-      <button className="button button-small" onClick={download} disabled={pending}>
+      <button
+        className="button button-small"
+        onClick={download}
+        disabled={pending}
+      >
         {pending ? "…" : fr ? "Exporter mes données" : "Export my data"}
       </button>
       {message ? <p role="status">{message}</p> : null}

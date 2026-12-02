@@ -277,7 +277,8 @@ export default async function Page({
               <h2>Événements Stripe et Apple de ce compte</h2>
               <AdminTable
                 headers={["Reçu", "Fournisseur", "Type", "État", "Erreur", "Action"]}
-                rows={d.providerEvents.map((e) => [
+                rowKeys={d.providerEvents.map((item) => item.provider + "/" + item.provider_event_id)}
+          rows={d.providerEvents.map((e) => [
                   adminDate(e.received_at),
                   e.provider === "stripe" ? "Stripe" : "Apple",
                   e.event_type,
@@ -309,7 +310,8 @@ export default async function Page({
               "État",
               "Action",
             ]}
-            rows={d.devices.map((v) => [
+            rowKeys={d.devices.map((item) => item.id)}
+          rows={d.devices.map((v) => [
               v.displayName,
               platformLabel(v.platform, v.appVariant),
               v.appVersion,
@@ -370,7 +372,8 @@ export default async function Page({
           <h2>Accès offerts</h2>
           <AdminTable
             headers={["Origine", "Début", "Fin", "État", "Motif", "Actions"]}
-            rows={d.grants.map((g) => [
+            rowKeys={d.grants.map((item) => item.id)}
+          rows={d.grants.map((g) => [
               grantSources[g.source] ?? g.source,
               adminDate(g.starts_at),
               adminDate(g.ends_at),

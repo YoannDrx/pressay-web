@@ -21,7 +21,7 @@ export const teamMessages = {
     gate: {
       twoFactorTitle: "Code Authenticator obligatoire",
       twoFactorBody:
-        "Chaque membre de l’administration doit protéger son compte avec une application Authenticator. Configure-la dans la sécurité de ton compte, puis reviens ici.",
+        "Chaque membre de l’administration doit protéger son compte avec une application Authenticator. Dans Sécurité, choisis « Configurer une application », scanne le QR code et confirme le code à six chiffres. Conserve les codes de secours, puis reviens ici.",
       twoFactorAction: "Configurer l’Authenticator",
     },
     page: {

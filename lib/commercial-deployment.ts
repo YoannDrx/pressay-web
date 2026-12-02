@@ -47,6 +47,16 @@ export function commercialDeploymentStatus(
   return { ready: true, environment, reason: "ready" };
 }
 
+export function stagingCheckoutEnabled(source: NodeJS.ProcessEnv = process.env): boolean {
+  return source.PRESSAY_TEST_CHECKOUT_ENABLED === "true"
+    && source.PRESSAY_WEB_ENVIRONMENT === "staging"
+    && source.VERCEL === "1"
+    && source.VERCEL_TARGET_ENV === "staging"
+    && source.VERCEL_PROJECT_ID === productionWebProjectID
+    && normalizedOrigin(source.PRESSAY_WEB_CANONICAL_ORIGIN) === "https://staging.press-say.app"
+    && normalizedOrigin(source.PRESSAY_API_URL) === "https://api-staging.press-say.app";
+}
+
 function parseEnvironment(value: string | undefined): WebDeploymentEnvironment | "invalid" {
   return value === "development" || value === "staging" || value === "production"
     ? value

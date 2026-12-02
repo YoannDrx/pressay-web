@@ -1,3 +1,4 @@
+import { AdminNav, AdminEnrollmentLink } from "@/components/admin-nav";
 import { SessionNavigation } from "@/components/session-navigation";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -36,9 +37,7 @@ export default async function Layout({
         <div>
           <h1>{t.gate.twoFactorTitle}</h1>
           <p>{t.gate.twoFactorBody}</p>
-          <Link className="button" href="/account/security">
-            {t.gate.twoFactorAction}
-          </Link>
+          <AdminEnrollmentLink label={t.gate.twoFactorAction} />
         </div>
       </main>
     );
@@ -56,6 +55,12 @@ export default async function Layout({
               ? "Les droits sont vérifiés par le serveur."
               : "Le service ne répond pas correctement. Cela ne signifie pas que ton compte a perdu ses droits."}
           </p>
+          {payload?.error?.code === "admin_required" && identity.emailVerified && !identity.twoFactorEnabled && (
+            <>
+              <p>Si tu configures le premier compte administrateur, active Authenticator puis reviens ici.</p>
+              <AdminEnrollmentLink label={t.gate.twoFactorAction} />
+            </>
+          )}
           <p>{access?.headers.get("x-request-id")}</p>
           <Link className="button" href="/account">
             Mon compte
@@ -78,13 +83,7 @@ export default async function Layout({
           <span className="brand-logo" aria-hidden="true" />
           pressay
         </Link>
-        <nav>
-          {links.map(([href, label]) => (
-            <Link key={href} href={href} prefetch={false}>
-              {label}
-            </Link>
-          ))}
-        </nav>
+        <AdminNav links={links} />
         <p className="admin-role" data-role={role}>
           {fill(t.sidebar.role, { role: t.roles[role] })}
         </p>

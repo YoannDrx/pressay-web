@@ -1,8 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { fill } from "@/lib/admin-i18n";
 import { STEP_UP_REQUIRED_EVENT } from "@/lib/step-up-event";
+
+// Exports require JavaScript. Enable the button once its handler is attached.
+const subscribe = () => () => {};
+const onClient = () => true;
+const onServer = () => false;
 
 /**
  * Downloads a file (CSV or JSON export) through a same-origin POST route. The
@@ -18,6 +23,7 @@ export function AdminDownload({
   label: string;
   messages: { stepUp: string; done: string; failed: string; offline: string };
 }) {
+  const hydrated = useSyncExternalStore(subscribe, onClient, onServer);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   async function download() {
@@ -60,7 +66,7 @@ export function AdminDownload({
         className="button button-small"
         type="button"
         onClick={download}
-        disabled={pending}
+        disabled={!hydrated || pending}
       >
         {pending ? "…" : label}
       </button>

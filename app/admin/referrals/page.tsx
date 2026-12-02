@@ -52,6 +52,7 @@ export default async function Page() {
             "Expiration",
             "Récompenses",
           ]}
+          rowKeys={data.referrals.map((item) => item.id)}
           rows={data.referrals.map((r) => [
             <Link key="from" href={`/admin/users/${r.referrer_id}`}>
               {r.referrer_email ?? r.referrer_id}
