@@ -55,6 +55,12 @@ export default async function Layout({
               ? "Les droits sont vérifiés par le serveur."
               : "Le service ne répond pas correctement. Cela ne signifie pas que ton compte a perdu ses droits."}
           </p>
+          {payload?.error?.code === "admin_required" && identity.emailVerified && !identity.twoFactorEnabled && (
+            <>
+              <p>Si tu configures le premier compte administrateur, active Authenticator puis reviens ici.</p>
+              <AdminEnrollmentLink label={t.gate.twoFactorAction} />
+            </>
+          )}
           <p>{access?.headers.get("x-request-id")}</p>
           <Link className="button" href="/account">
             Mon compte
