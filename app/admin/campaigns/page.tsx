@@ -29,7 +29,7 @@ type Campaign = {
   expires_at: string;
 };
 export default async function Page() {
-  const { data, error } = await adminData<{ campaigns: Campaign[] }>(
+  const { data, error } = await adminData<{ campaigns: Campaign[]; emailDeliveryAvailable?: boolean }>(
     "admin/campaigns",
   );
   return (
@@ -43,7 +43,7 @@ export default async function Page() {
         <AdminActionForm
           endpoint="/api/pressay/admin/campaigns"
           title="Inviter à tester Pro"
-          description="Choisis comment remettre l’invitation. Le destinataire a 30 jours pour l’activer par défaut. Sa période Pro commence à l’activation."
+          description={data?.emailDeliveryAvailable ? "Choisis comment remettre l’invitation. Le destinataire a 30 jours pour l’activer par défaut. Sa période Pro commence à l’activation." : "Copie un lien ou un code à partager. L’envoi par email est indisponible pour le moment."}
           submitLabel="Créer l’invitation"
           fields={[
             { name: "kind", label: "", type: "hidden", value: "access_grant" },
@@ -54,7 +54,7 @@ export default async function Page() {
               type: "select",
               options: [
                 { label: "Copier le lien", value: "link" },
-                { label: "Envoyer par email", value: "email" },
+                ...(data?.emailDeliveryAvailable ? [{ label: "Envoyer par email", value: "email" }] : []),
                 { label: "Copier un code", value: "code" },
               ],
             },

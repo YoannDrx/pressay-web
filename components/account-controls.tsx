@@ -163,6 +163,10 @@ export function AccessCodeForm({
               : "Install or update Pressay"}
           </Link>
         </p>
+        <details>
+          <summary>{fr ? "Le guide ne s’ouvre pas ?" : "Guide didn’t open?"}</summary>
+          <p>{fr ? "Dans Pressay, installe Whisper Small depuis Modèles. Dans les réglages, choisis le mode Traduire, l’anglais comme langue cible et ton raccourci. Place le curseur dans une note et dicte « Je serai là demain matin »." : "In Pressay, install Whisper Small under Models. In settings, select Translate, choose English as the target language and set your shortcut. Place the cursor in a note and dictate “Je serai là demain matin”."}</p>
+        </details>
         <Link href="/account">
           {fr ? "Passer pour le moment" : "Skip for now"}
         </Link>
